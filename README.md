@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.16)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.17)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.16.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.17.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,12 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.17 기능
+
+- **바로가기 `계기판 열기` 가로 모드 수정** — 앱 아이콘을 길게 눌러 `계기판 열기`를 누르면 폰을 세로로 들고 있어도 항상 가로 계기판으로 열립니다. `.ClusterActivity`에 `android:screenOrientation="sensorLandscape"`를 선언하고 `onCreate`에서 항상 `requestedOrientation = SCREEN_ORIENTATION_SENSOR_LANDSCAPE`를 설정합니다(`previewMode`는 `계기판 미리보기` 버튼일 때만 — 바로가기는 실제 라이브 계기판). 자동 회전 진입·미리보기 동작은 그대로입니다.
+- **앱 바로가기 아이콘 4종 — 전용 3D 입체 일러스트로 교체** — v1.3.16의 흰 단색 글리프는 One UI의 흰 원 배경 위에서 보이지 않았습니다. 전용 일러스트 4종(160×160 스퀴어클 PNG, `drawable-nodpi`)으로 교체했습니다: `계기판 열기`(네이비 바탕 청록 스피드미터) · `실내 온도 켜기`(주황 불꽃 + 궤도 링) · `성에 제거 켜기`(딥 블루 앞유리 + 상승 공기) · `트렁크 닫기`(리프트게이트 연 흰색 SUV). 앱 내부 UI의 기존 흰 글리프는 그대로입니다.
+- v1.3.16 기능(계기판 휴대폰 배터리 표시, BLE `액세서리 전원 유지`·`미디어 리모컨`, 공조 카드 안내 정리) 그대로. 전체 단위 테스트 **754개** 통과.
 
 ## v1.3.16 기능
 
