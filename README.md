@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.10)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.11)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.10.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.11.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,3 +34,8 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.11 기능
+
+- 카카오내비 SDK 공식 음성·경고음 연동 + `카카오내비 안내 설정` 시트(음성 성별·음량, KNVoiceCode 18종·KNSafetyCode 59종·방향 안내음·과속 경고 판정·오프라인 폴백 개별 ON/OFF)
+- 고속도로 휴게소 위치(전국 215곳 오프라인 DB) + 실시간 전기차 충전 여부·대수(급속/초급속/완속) 계기판 안내
