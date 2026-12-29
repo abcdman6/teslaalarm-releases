@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.53)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.54)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.53.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.54.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,12 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.54 기능
+
+- **🧹 블랙박스 `1 KB` 빈 파일 원천 차단·실제 삭제** — `블랙박스` 시트 `최근 녹화`에 남던 `1 KB` 찌꺼기는 ① `소리 녹음` ON 일 때마다 `MediaRecorder` 설정 순서(`setAudioEncoder` 를 `setOutputFormat` 전에 호출)가 원인이던 `IllegalStateException` 실패 ② 짧게 끝난 세그먼트(미리보기 연결·설정 변경 재시작·짧은 정지)를 크기와 무관하게 확정하던 것 ③ 진행 중(`IS_PENDING=1`) 출력을 목록에 그대로 보여 주던 것 ④ 삭제 반환값을 확인하지 않던 것에서 나왔습니다. 이제 설정 순서를 Android 상태 기계대로 고정해 **`소리 녹음` ON 에서도 실패하지 않고**(재시도 1회는 `CAMCORDER` 입력, 이후 무음 폴백 — 저장 설정은 그대로), 확정 전 **비보호 `<= 32 KB` 빈 클립은 목록에 내보내지 않고 즉시 삭제**하며, 진행 중 파일은 목록에서 제외합니다. 그러고도 남아 있던 기존 `1 KB` 파일은 계기판 진입·시트 열기·녹화 종료·시작 때 `Download/TeslaAlarm_Dashcam` 폴더와 MediaStore 에서 **실제 삭제**합니다(보호(`LOCK_`) 클립·정상 영상·스냅샷은 절대 건드리지 않고, 삭제에 실패하면 숨기지 않고 진단 로그에 이유를 남깁니다).
+- **🎤 실패 로그 원인 표시** — 녹화 준비 실패 시 `[단계: MediaRecorder prepare] IllegalStateException… · 오디오=ON(MIC · 1회차) · audioMode=MODE_IN_COMMUNICATION(3)` 처럼 오디오 소스·재시도 회차·`AudioManager.mode` 까지 함께 기록합니다.
+- v1.3.53 기능(하이 테슬라 호출어 제거 · 주행 시 계기판 프레임 원복 · 신호등 카메라 소유권 전환) 그대로. 전체 단위 테스트 **1461개**(180개 클래스 · 실패 0) 통과. APK 53,784,348 bytes · SHA-256 `5175a2c316ba434be989b3e71720b9b888549f7dbed6a84ccb87d2a2f7604686`.
 
 ## v1.3.53 기능
 
