@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.54)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.55)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.54.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.55.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,13 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.55 기능
+
+- **🔊 모든 음성이 `블루투스` / `핸드폰 스피커` 선택을 끝까지 따릅니다** — BLE 탭 `음향 출력` 에서 고른 값에 맞춰 TTS 안내, 차임·비프(`PRE_RUN`·`SPEED_CAMERA`·`GREEN_LIGHT`·`TEST`), 블랙박스 녹화 영상 재생음, 카카오내비 SDK 안전운전 음성이 모두 같은 라우팅 정책(`AudioOutput`)을 탑니다. `블루투스` 를 고르면 통신 라우팅을 즉시 풀고 연결된 A2DP/블루투스로, `핸드폰 스피커` 를 고르면 내장 스피커 지정 + (블루투스 연결 시) `MODE_IN_COMMUNICATION` 통신 라우팅으로 안내합니다.
+- **⏱ 15초 안전 해제 타임아웃 수정** — 실기기 로그에서 `핸드폰 스피커` 강제 라우팅이 15초 만에 `음향 출력 안전 해제: 통신 라우팅 최대 유지 시간 초과` 로 풀려 그 뒤 차량 블루투스로 새던 문제를 고쳤습니다. 계기판이 활성(`onResume`~`onPause`)인 동안 `OWNER_CLUSTER` 세션이 통신 라우팅을 유지하고, 15초 타임아웃은 임시 재생(차임·TTS) 소유자만 정리합니다. 블루투스 연결/해제 변화도 즉시 반영하고, 계기판 종료·`블루투스` 선택·블랙박스 플레이어 종료 시 확실히 원복합니다.
+- **🗣 카카오내비 SDK 음성 속성 적용** — SDK 공개 `KNGuide_Voice.setAudioAttribute` 를 써서 `핸드폰 스피커` + 블루투스 연결 시 `USAGE_VOICE_COMMUNICATION` 으로 재생하고, 그 밖에는 SDK 기본 `USAGE_MEDIA` 로 되돌립니다. SDK 효과음(`KNSoundPlayer`)과 분할 화면의 YouTube/OTT WebView 소리는 SDK·플랫폼에 출력 장치 지정 API 가 없어 시스템 라우팅을 따릅니다(진단 로그에 한계 표시).
+- v1.3.54 기능(블랙박스 `1 KB` 빈 파일 차단·삭제 · `MediaRecorder` 설정 순서 수정 · 목록 pending 제외) 그대로. 전체 단위 테스트 **1478개**(181개 클래스 · 실패 0) 통과. APK 53,800,736 bytes · SHA-256 `08d4bbe6688ea0917fd8cbe7e8d97f4ad8fc8aa9b14cae58c307e1210ef0c3c9` · `versionCode 79` / `versionName 1.3.55`.
 
 ## v1.3.54 기능
 
