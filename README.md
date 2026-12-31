@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.69)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.70)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.69.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.70.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,13 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.70 기능
+
+- **🧭 분할 지도 카카오내비 `KNNaviView` 전기차 모드(`KNCarFuel_Electric`) 적용** — `KNNaviView.bind()` 에서 `initWithGuidance(...)` 전에 `fuelType = KNCarFuel.KNCarFuel_Electric` 을 설정합니다. `setFuelType` 은 `KNNaviView` 인스턴스 필드와 정적 관찰 상태(`i2.b.d`)에 동시에 값을 밀어 넣어 주변 메뉴·고속도로 안내 컴포넌트가 전기차 여부로 분기하게 하고, `KNNaviView` 생성자가 상태를 휘발유로 초기화하므로 생성 이후·`initWithGuidance` 전이 올바른 설정 시점임을 바이트코드(`javap -c`)로 확인했습니다. 설정이 실패하면 진단 코드 `BIND:FUEL_TYPE:<클래스>:<메시지>` 로 남습니다.
+- **🚗 경로 설정(`KNRouteConfiguration`)도 전기차로** — `makeTripWithStart(...)` 가 만든 `KNTrip` 기본 `routeConfig` 는 휘발유라, `guidance.startWithTrip(...)` 전에 `KakaoNaviElectricRoute.applyToTrip(trip)` 이 `fuel = KNCarFuel_Electric` 로 복사합니다(차량 설정 나머지는 유지). 실패해도 앱이 멈추지 않고 `Diag.log` 한 줄만 남깁니다.
+- **📝 연결 로그** — 지도 연결 성공 시 `Diag.log` 에 `· KNNaviView 연결 완료 (전기차 모드=KNCarFuel_Electric)` 한 줄을 남깁니다.
+- 신규 테스트 **6개**(`KakaoNaviMapElectricV1370Test`) 포함 전체 단위 테스트 **1781개**(실패 0) 통과. `versionCode 94` · `versionName 1.3.70` · APK **61,025,681 bytes** · SHA-256 `9d75630e7dabf75ac77df24110f7141e3e0831ab210668a5d8e96ec672858211` · 서명 `a75979ed…` 동일 · `dexdump` `KNCarFuel_Electric`·`KNNaviView 연결 완료`·`FUEL_TYPE` 포함 · `"하이 테슬라"`·`"호출어"`·`m.map.naver.com`·`1.3.69` 0건 · `1.3.70` 확인.
 
 ## v1.3.69 기능
 
