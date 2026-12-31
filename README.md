@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.68)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.69)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.68.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.69.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,12 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.69 기능
+
+- **🧭 분할 지도 `KNNaviView 연결 실패: UNAVAILABLE` 근본 수정** — 원인은 `knsdk_ui:1.12.7` AAR 의 ViewBinding 생성 클래스(`a0.f0` 등)가 참조하는 **`androidx.viewbinding.ViewBinding` · `ViewBindings` 가 AAR POM 에 없어 v1.3.68 APK DEX 에서 빠져 있던 것**입니다. `KNNaviView` 인플레이트 순간 `NoClassDefFoundError: androidx/viewbinding/ViewBinding` 이 났고 v1.3.68 의 `runCatching` 이 이를 삼켜 `UNAVAILABLE` 로만 보였습니다. `androidx.databinding:viewbinding:8.7.3` 을 추가해 APK 에 두 클래스를 포함했습니다(`dexdump` 로 클래스 정의 확인).
+- **🩺 단계별 실패 원인 진단 코드** — 이제 실패하면 로그에 정확한 원인이 남습니다: `SHARED_GUIDANCE_NULL` · `GUIDANCE:<…>` · `CREATE:<클래스>:<메시지>` · `BIND:<STEP>:<클래스>:<메시지>`(STEP: `DARK` · `VOLUME_SETTING` · `VOLUME` · `DELEGATE` · `INIT`) · `BIND:INIT_WITH_GUIDANCE_FALSE`. 무음 `runCatching` 삼킴을 없앴고, 브리지가 드라이버의 원인 코드를 `UNAVAILABLE` 로 덮지 않으며, 같은 코드는 `Diag.log` 에 1회만 기록합니다.
+- 신규 테스트 **9개**(2개 클래스) 포함 전체 단위 테스트 **1775개**(실패 0) 통과. `versionCode 93` · `versionName 1.3.69` · APK **61,024,049 bytes** · SHA-256 `8a9b523af5b8a709a889530f0e9c8dc82d9e30145cb18230df819d36edcf7985` · 서명 `a75979ed…` 동일 · `dexdump` `androidx.viewbinding.ViewBinding`·`ViewBindings` 포함 · `"하이 테슬라"`·`"호출어"`·`m.map.naver.com` 0건 · `1.3.68` 0건·`1.3.69` 확인.
 
 ## v1.3.68 기능
 
