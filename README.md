@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.81)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.82)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.81.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.82.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,25 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.82 기능
+
+- **🚑 두 손가락 지도 전환·닫기 때 앱이 종료되던 크래시 근본 수정**
+  - 원인(`knsdk_ui:1.12.7` `javap -c` 확인): `KNNaviView` 안의 `KNComponentMapView` → `KNMapView` → `KNBaseMapView` 는 **`GLSurfaceView`** 이고 네이티브 지도 엔진 `KNMapControlManager`(HandlerThread·Timer·GL 렌더러)를 들고 있습니다. 뷰를 부모에서 떼면(`onDetachedFromWindow`) SDK 가 **GL 렌더 스레드를 멈추기 전에** `KNMapControlManager.onDestroy()` 로 엔진을 먼저 파괴하고 `a = null` 로 지웁니다. 컴포넌트 델리게이트·마커 목록도 null 로 비워져 **한 번 뗀 `KNNaviView` 는 다시 붙여도 되살아나지 않습니다**(`onAttachedToWindow → rendererResume()` 무동작).
+  - v1.3.81 은 지도를 닫거나 `⇄` 로 방향을 바꿀 때마다 뷰를 떼었다가, 다시 열 때 **이미 파괴된 같은 뷰를 재부착**해 해제 1~4초 뒤 프로세스가 죽었습니다(첨부 로그에서 4회 연속 재현).
+  - 이제 **지도를 닫거나 `MAP_RIGHT ↔ MAP_LEFT` 로 바꿔도 `KNNaviView` 를 떼지 않습니다.** 계기판이 살아 있는 동안 **하나의 인스턴스만 재사용**하고, 닫을 때는 guidance 연결만 해제(soft unbind)하며 오버레이 숨김·bounds 만 바꿉니다. 패널도 이미 붙은 같은 뷰는 `removeAllViews()` 로 떼었다 붙이지 않습니다.
+  - 닫기 해제는 **300ms 유예** — 그 안에 다시 열면 unbind/rebind 없이 같은 뷰를 그대로 씁니다. `onPause`·`onDestroy` 는 즉시.
+  - **attached 가드**: 모든 SDK → 뷰 콜백은 `연결됨 · 미파괴 · 윈도우 부착` 일 때만 전달합니다.
+  - **파괴 순서 고정**(Activity 종료 시에만): 가드 OFF → 델리게이트 해제 → 지도 GL 일시정지 → 뷰 detach → post 정리.
+  - `KNSDK.sharedGuidance()` 가 준비되기 전에는 `bind()` 를 때리지 않고 `카카오내비 연결 중…` 안내 + 1초 폴링으로 자동 재연결(`SHARED_GUIDANCE_NULL` 방지). 지도를 닫으면 SDK 가 덮어쓴 과속 알림 판정도 앱 옵션으로 되돌립니다.
+  - `UncaughtExceptionHandler` 를 추가해 처리되지 않은 자바 예외는 `Diag` 에 `· 치명적 오류(스레드): 클래스: 메시지 @ 위치` 한 줄로 동기 저장합니다(네이티브 크래시는 위 라이프사이클 수정으로 차단).
+- **📱 세로 분할 컴팩트 상단 바 겹침·오른쪽 잘림 수정 (92438)**
+  - `Wi-Fi 100% 10:34 ☀ 맑음 -8°C` 처럼 우상단 항목이 붙거나 `-8°C` 가 화면 끝에 걸리던 문제를 **자동 맞춤(fit)** 으로 고쳤습니다.
+  - 글자↔글자 **10u**, 아이콘·배지 경계 **8u**, 배터리 글자↔아이콘 **6u** 최소 간격 · 화면 오른쪽 안전 여백 **16u** · `T` 엠블럼과 **12u** 이상.
+  - 실제 글자 폭을 재어 안 들어가면 글씨·아이콘·간격을 비례 축소하고, 그래도 좁으면 **날씨 라벨 → 네트워크 배지 → 날씨 아이콘** 순으로 숨깁니다(온도·시계·배터리는 항상 유지).
+  - 92438 실측(720×1560): 시계↔아이콘 **6.07px** · 아이콘↔라벨 **4.85px** · 라벨↔온도 **6.07px** · 배터리↔시계 **4.85px** · 네트워크↔배터리 **4.85px** · 오른쪽 여백 **9.71px** · 엠블럼↔오른쪽 그룹 **11.8px**.
+  - 720×1560 · 1080×1920 · 1080×2400 × 다크/라이트 × `맑음 -8°C` / `구름 조금 -12°C` / `흐림 3°C` / 길찾기+과속 / DEMO **60프레임** 검수 — 겹침 0px · 오른쪽 잘림 0px.
+- 신규 테스트 **12개**(`TeslaAlarmV1382Test`) 포함 전체 단위 테스트 **1,920개**(257개 클래스, 실패 0) 통과. `versionCode 106` · `versionName 1.3.82` · APK **61,363,280 bytes** · SHA-256 `00e3c5fd37ba73172416ddcbdc696abec85c92b0a15a91ce4494dba55ee7b05d` · 서명 `a75979ed…` 동일 · `dexdump` 구버전 `1.3.65`~`1.3.81`·`m.map.naver.com`·`"하이 테슬라"`·`"호출어"`·개인 주소 0건 · `assets/hand_landmarker.task` 포함.
 
 ## v1.3.81 기능
 
