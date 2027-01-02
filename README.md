@@ -2,12 +2,12 @@
 
 TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
-- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.91)
+- 최신 버전: `TeslaAlarm-latest.apk` (v1.3.92)
 - 버전별 파일: `TeslaAlarm-v<버전>.apk`
 
 ## 설치
 
-1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.91.apk`를 받습니다.
+1. 아래 **Releases**에서 `TeslaAlarm-latest.apk` 또는 `TeslaAlarm-v1.3.92.apk`를 받습니다.
 2. 폰에서 받은 파일을 열어 설치합니다. 처음 한 번은 출처를 알 수 없는 앱 설치를 허용해야 합니다.
 
    ![TeslaAlarm 설치 방법 인포그래픽](docs/install-guide.png)
@@ -34,6 +34,16 @@ TeslaAlarm(테슬라 앱 실내 온도 알람)의 배포용 저장소입니다.
 
 > ⚠️ **앱 설치가 끝나면 보안을 위해 Play 프로텍트 설정에서 `Play 프로텍트로 앱 검사`를 다시 활성화(켜기)해 주세요.**
 > 일시중지하면 다음 날 자동으로 다시 켜지지만, 설치를 마친 뒤 바로 켜 두는 것이 안전합니다.
+
+## v1.3.92 기능
+
+- **🚗 계기판 탑승 차량 자동 전환 수정**
+  - **증상**: 실제 탑승 차량의 블루투스 오디오가 연결돼 있는데도 계기판이 열린 동안 계기판 BLE 가 이전 활성 차량으로 20초마다 자동 연결을 반복하다가(`vinMatch=false`, 세션 무응답·링크 타임아웃), 계기판을 닫아 메인 화면이 돌아온 뒤에야 실제 차량으로 전환되던 버그.
+  - **원인·수정**: 계기판 진입(`ClusterActivity.onResume`)과 자동 연결·20초 재시도 직전마다 지금 연결된 클래식 BT 오디오(A2DP/HFP) 차량을 확인합니다. 활성 차량이 바뀌면 이전 차량 BLE 연결(진행 중 연결 시도 포함)을 즉시 한 번만 끊고 새 차량으로 바로 다시 연결합니다.
+  - `AutoBoardBtSwitch` 를 멀티 리스너(`addListener`/`removeListener`)로 정리해 메인 BLE 탭과 계기판이 서로 리스너를 덮어쓰지 않습니다.
+  - 엉뚱한 이전 차량으로 연결 중일 때만 `연결·검색 중` 보호를 건너뛰며, **명령 전송 중(PENDING) 보호와 수동 전환 직후 8초 유예는 그대로 유지**합니다.
+- 신규 테스트 **10개**(`TeslaAlarmV1392Test`) 포함 전체 단위 테스트 **2,079개**(테스트 클래스 271개, 실패 0) 통과. `versionCode 116` · `versionName 1.3.92` · APK **61,434,999 bytes** · SHA-256 `8b9a11728894d55c758329f9e46b9dfe2f403b0a21e3f123b3d9ef6d4cca7291` · 서명 `a75979ed…` 동일 · `dexdump` 구버전 `1.3.65`~`1.3.91`·`m.map.naver.com`·`"하이 테슬라"`·`"호출어"`·개인 주소·실제 충전소명·실제 MAC/VIN 0건 · `assets/hand_landmarker.task` 포함.
+- VIN 입력 힌트 예시를 가짜 VIN(`5YJ3E1EA7HF000333`)으로 교체했습니다.
 
 ## v1.3.91 기능
 
